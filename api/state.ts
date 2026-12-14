@@ -1,4 +1,4 @@
-import { getNeonDatabaseUrl, loadOrSeedNeonState } from '../src/server/neonRepo';
+import { getNeonDatabaseUrl, loadOrSeedNeonState } from '../src/server/neonRepo.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'GET') {

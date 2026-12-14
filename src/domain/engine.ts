@@ -13,7 +13,7 @@ import {
   SkillOffer,
   TimeSlot,
   Transaction,
-} from './types';
+} from './types.js';
 
 export const MAX_ACTIVE_BOOKINGS = 3;
 export const TWO_HOURS_MS = 2 * 60 * 60 * 1000;

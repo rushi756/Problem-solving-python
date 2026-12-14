@@ -1,4 +1,4 @@
-import { executeNeonAction, getNeonDatabaseUrl, NeonActionPayload } from '../src/server/neonRepo';
+import { executeNeonAction, getNeonDatabaseUrl, NeonActionPayload } from '../src/server/neonRepo.js';
 
 async function readJsonBody(req: any): Promise<any> {
   if (req.body && typeof req.body === 'object') {

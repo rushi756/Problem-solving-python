@@ -5,8 +5,8 @@ import {
   completeSession,
   createSkillOffer,
   submitRating,
-} from '../domain/engine';
-import { createSeedState } from '../domain/seed';
+} from '../domain/engine.js';
+import { createSeedState } from '../domain/seed.js';
 import {
   AppState,
   Booking,
@@ -17,7 +17,7 @@ import {
   SkillOffer,
   TimeSlot,
   Transaction,
-} from '../domain/types';
+} from '../domain/types.js';
 
 export type NeonActionPayload =
   | { type: 'book'; learnerId: string; offerId: string; slotId: string }

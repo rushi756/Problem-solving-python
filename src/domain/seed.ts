@@ -1,4 +1,4 @@
-import { AppState, Booking, Member, SkillOffer, TimeSlot, Transaction } from './types';
+import { AppState, Booking, Member, SkillOffer, TimeSlot, Transaction } from './types.js';
 
 function addMinutesIso(baseMs: number, minutes: number): string {
   return new Date(baseMs + minutes * 60 * 1000).toISOString();
