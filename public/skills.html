@@ -1,0 +1,1793 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Peer Skill Shelf (12 Core Skills)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+JP:wght@500&family=Noto+Serif+SC:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Palette 1: French Puce, Auburn, Hunyadi Yellow, Police Blue, Vanilla */
+      --puce: #540B0E;
+      --auburn: #9E2A2B;
+      --hunyadi: #E09F3E;
+      --police: #335C67;
+      --vanilla: #FFF3B0;
+
+      --paper: #FAF2CF;
+      --sheet: #FFF7D6;
+      --ink: var(--puce);
+      --muted: var(--auburn);
+      --cobalt: var(--police);
+      --rule: rgba(84, 11, 14, .82);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --sans: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+      --serif: "Newsreader", Georgia, serif;
+      --H: min(44vh, 30vw);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 75% 16%, rgba(224, 159, 62, .18), transparent 46%),
+        radial-gradient(circle at 20% 85%, rgba(51, 92, 103, .12), transparent 52%),
+        linear-gradient(180deg, #FFF6CE 0%, #F7EBBA 100%);
+      color: var(--ink);
+      font-family: var(--sans);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (pointer: fine) {
+      html, body, button, a {
+        cursor: none !important;
+      }
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .lbl {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 10.5px;
+      line-height: 1;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 10px;
+      border: 1px solid var(--rule);
+      background: rgba(255, 243, 176, .55);
+      transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+    }
+
+    .box:hover {
+      background: var(--puce);
+      border-color: var(--puce);
+      color: var(--vanilla);
+    }
+
+    .box-primary {
+      background: var(--police);
+      border-color: var(--police);
+      color: var(--vanilla);
+      height: 28px;
+      padding: 0 15px;
+      border-radius: 2px;
+    }
+
+    .box-primary:hover {
+      background: var(--auburn);
+      border-color: var(--auburn);
+      color: var(--vanilla);
+    }
+
+    /* Fixed Paper Grain Overlay */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: .42;
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    /* 1. Top Bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .topbar .back {
+      justify-self: start;
+    }
+
+    .logo {
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--police);
+    }
+
+    .logo-cn {
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: 21px;
+      line-height: 1;
+      letter-spacing: .04em;
+    }
+
+    .logo-en {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 9px;
+      line-height: 1;
+      letter-spacing: .34em;
+      padding-left: .34em;
+      text-transform: uppercase;
+      color: var(--puce);
+    }
+
+    .top-actions {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .career {
+      color: var(--auburn);
+    }
+
+    body.embedded .topbar .back {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* 2. Category Tabs */
+    .tabs {
+      position: fixed;
+      left: 50%;
+      top: calc(50% - var(--H) / 2 - 80px);
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: stretch;
+      z-index: 20;
+    }
+
+    .tab-ind {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 23px;
+      background: var(--police);
+      z-index: 0;
+      pointer-events: none;
+      transition: transform .6s var(--ease), width .6s var(--ease);
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      height: 23px;
+      padding: 0 11px;
+      border: 1px solid var(--rule);
+      margin-left: -1px;
+      color: var(--puce);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color .45s var(--ease);
+    }
+
+    .tab-btn:first-of-type {
+      margin-left: 0;
+    }
+
+    .tab-btn.active {
+      color: var(--vanilla);
+    }
+
+    /* 3. The 3D Shelf Stage */
+    .shelf {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: calc(50% - var(--H) / 2 - 38px);
+      height: calc(var(--H) + 76px);
+      perspective: 2200px;
+      perspective-origin: 50% 50%;
+      touch-action: pan-y;
+      z-index: 10;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    .tape {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .face {
+      position: absolute;
+      height: var(--H);
+      top: calc(var(--H) / -2);
+      backface-visibility: hidden;
+      border-radius: 2px;
+      overflow: hidden;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #2A0607;
+      opacity: var(--shade, 0);
+      pointer-events: none;
+    }
+
+    .sp {
+      width: var(--ws);
+      left: calc(var(--ws) / -2);
+      transform: translateZ(calc(var(--d) / 2));
+    }
+
+    .cv {
+      width: var(--d);
+      left: calc(var(--d) / -2);
+      transform: rotateY(90deg) translateZ(calc(var(--ws) / 2));
+      box-shadow: 0 32px 60px -24px rgba(84, 11, 14, .45);
+    }
+
+    /* 4. Play Ring */
+    .play-ring {
+      position: fixed;
+      width: 42px;
+      height: 42px;
+      margin-left: -21px;
+      margin-top: -21px;
+      border-radius: 50%;
+      border: 1.5px solid var(--police);
+      color: var(--police);
+      background: rgba(255, 243, 176, .88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      will-change: transform;
+      transform: scale(0);
+    }
+
+    .play-ring svg {
+      width: 12px;
+      height: 12px;
+      transform: translateX(2px);
+      fill: currentColor;
+    }
+
+    /* 5. Caption */
+    .caption {
+      position: fixed;
+      left: 50%;
+      top: calc(50% + var(--H) / 2 + 24px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .mask {
+      overflow: hidden;
+      width: min(92vw, 760px);
+      text-align: center;
+      position: relative;
+    }
+
+    .mask-inner {
+      display: block;
+      position: relative;
+      will-change: transform;
+    }
+
+    .cap-title {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 30px;
+      line-height: 1.12;
+      letter-spacing: -.01em;
+      color: var(--puce);
+    }
+
+    .cap-sub {
+      color: var(--police);
+      font-weight: 600;
+    }
+
+    .cap-year {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--auburn);
+    }
+
+    .open-skills-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 50px;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 6. Arrows */
+    .arrow {
+      position: fixed;
+      top: calc(50% + var(--H) / 2 + 34px);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      color: var(--puce);
+    }
+
+    .arrow:hover {
+      color: var(--auburn);
+    }
+
+    .arrow.prev {
+      left: 20px;
+    }
+
+    .arrow.next {
+      right: 20px;
+    }
+
+    /* 7. Footer */
+    .footer {
+      position: fixed;
+      left: 28px;
+      right: 28px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      color: var(--puce);
+    }
+
+    .footer a:hover {
+      color: var(--auburn);
+    }
+
+    /* 8. Custom Ring Cursor */
+    .cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 58px;
+      height: 58px;
+      margin-left: -29px;
+      margin-top: -29px;
+      z-index: 100;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+    }
+
+    @media (pointer: fine) {
+      .cursor {
+        display: block;
+      }
+    }
+
+    .cur-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--puce);
+      background: transparent;
+      transform: scale(1);
+      transition:
+        transform .5s var(--ease),
+        background-color .4s var(--ease),
+        border-color .4s var(--ease);
+    }
+
+    .cur-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--auburn);
+      transform: scale(1);
+      transition: transform .4s var(--ease);
+    }
+
+    .cur-lbl {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 10px;
+      line-height: 1.25;
+      letter-spacing: .1em;
+      color: var(--vanilla);
+      text-align: center;
+      transform: scale(0);
+      transition: transform .45s var(--ease);
+    }
+
+    .cursor.spine .cur-ring {
+      transform: scale(.72);
+      border-color: var(--auburn);
+    }
+
+    .cursor.btn .cur-ring {
+      transform: scale(.55);
+      border-color: var(--police);
+    }
+
+    .cursor.btn .cur-dot {
+      transform: scale(0);
+    }
+
+    .cursor.open .cur-ring {
+      transform: scale(1.75);
+      background: var(--police);
+      border-color: var(--police);
+    }
+
+    .cursor.open .cur-dot {
+      transform: scale(0);
+    }
+
+    .cursor.open .cur-lbl {
+      transform: scale(1);
+    }
+
+    /* 9. Detail Sheet Overlay */
+    .detail {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background:
+        radial-gradient(circle at 82% 16%, rgba(224, 159, 62, .22), transparent 48%),
+        var(--sheet);
+      visibility: hidden;
+      overflow-y: auto;
+      will-change: clip-path, transform;
+    }
+
+    .detail-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    .detail-close {
+      position: fixed;
+      left: 28px;
+      top: 26px;
+      z-index: 70;
+      background: var(--vanilla);
+      color: var(--puce);
+    }
+
+    .detail-grid {
+      min-height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4vw;
+      padding: 100px 6vw 56px 7vw;
+      align-items: center;
+    }
+
+    .detail-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      max-width: 520px;
+      justify-self: center;
+    }
+
+    .d-mask {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .d-line {
+      display: block;
+      will-change: transform;
+    }
+
+    .d-sub {
+      color: var(--police);
+    }
+
+    .d-title {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(42px, 5.2vw, 80px);
+      line-height: 1;
+      letter-spacing: -.025em;
+      color: var(--puce);
+    }
+
+    .d-meta {
+      color: var(--auburn);
+    }
+
+    .d-syn {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.5;
+      max-width: 42ch;
+      color: var(--puce);
+    }
+
+    .d-credit {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--police);
+    }
+
+    .d-watch {
+      height: 44px;
+      padding: 0 20px;
+      margin-top: 10px;
+      border: 1px solid var(--police);
+      background: var(--police);
+      color: var(--vanilla);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+    }
+
+    .d-watch:hover {
+      background: var(--auburn);
+      border-color: var(--auburn);
+      color: var(--vanilla);
+    }
+
+    .detail-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .poster-svg {
+      height: min(100%, 76vh);
+      width: auto;
+      aspect-ratio: 474 / 900;
+      display: block;
+      box-shadow: 0 28px 60px -24px rgba(84, 11, 14, .42);
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --H: min(56vw, 37svh);
+      }
+
+      .topbar {
+        height: 60px;
+        padding: 0 14px;
+      }
+
+      .logo-cn {
+        font-size: 17px;
+      }
+
+      .logo-en {
+        font-size: 7.5px;
+      }
+
+      .lbl {
+        font-size: 9px;
+      }
+
+      .career {
+        display: none;
+      }
+
+      .tabs {
+        top: calc(50% - var(--H) / 2 - 66px);
+      }
+
+      .tab-btn {
+        padding: 0 7px;
+        font-size: 9px;
+      }
+
+      .cap-title {
+        font-size: 23px;
+      }
+
+      .arrow.prev {
+        left: 6px;
+      }
+
+      .arrow.next {
+        right: 6px;
+      }
+
+      .open-skills-bar {
+        bottom: 44px;
+      }
+
+      .footer {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+      }
+
+      .detail-bar {
+        height: 60px;
+      }
+
+      .detail-close {
+        left: 14px;
+        top: 18px;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+        padding: 80px 20px 40px;
+        gap: 24px;
+      }
+
+      .detail-right {
+        order: -1;
+        height: auto;
+      }
+
+      .poster-svg {
+        height: 44svh;
+      }
+
+      .d-title {
+        font-size: 40px;
+      }
+
+      .d-syn {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Paper grain overlay -->
+  <div class="grain" id="grain" aria-hidden="true"></div>
+
+  <!-- 1. Top Bar -->
+  <header class="topbar">
+    <a href="/" class="lbl box back" title="Back to SkillSwap Platform">BACK / 戻る</a>
+    <div class="logo">
+      <span class="logo-cn">互学·スキル</span>
+      <span class="logo-en">SKILLSWAP</span>
+    </div>
+    <div class="top-actions">
+      <span class="lbl career">12 SKILLS · 1–5CR</span>
+    </div>
+  </header>
+
+  <!-- 2. Category Tabs -->
+  <nav class="tabs" id="tabs" aria-label="Categories">
+    <div class="tab-ind" id="tabInd" aria-hidden="true"></div>
+    <button type="button" class="lbl tab-btn" data-cat="All">All / すべて</button>
+    <button type="button" class="lbl tab-btn" data-cat="Tech">Tech</button>
+    <button type="button" class="lbl tab-btn" data-cat="Design">Design</button>
+    <button type="button" class="lbl tab-btn" data-cat="Growth">Growth</button>
+    <button type="button" class="lbl tab-btn" data-cat="Craft">Craft</button>
+  </nav>
+
+  <!-- 3. 3D Shelf -->
+  <section class="shelf" id="shelf" aria-label="SkillSwap skill shelf">
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <!-- 4. Play / Open Ring -->
+  <button type="button" class="play-ring" id="playRing" aria-label="Open skill">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="2,1 11,6 2,11" /></svg>
+  </button>
+
+  <!-- 5. Caption -->
+  <div class="caption" aria-live="polite">
+    <div class="mask cap-title" id="capTitleMask"></div>
+    <div class="mask lbl cap-sub" id="capSubMask"></div>
+    <div class="mask cap-year" id="capYearMask"></div>
+  </div>
+
+  <!-- Simple Skills Opening Button -->
+  <div class="open-skills-bar">
+    <button type="button" class="lbl box box-primary" id="openSkillsBtn">
+      Open Skills →
+    </button>
+  </div>
+
+  <!-- 6. Arrows -->
+  <button type="button" class="arrow prev" id="prevBtn" aria-label="Previous skill">
+    <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+      <path d="M5 1 L1 5 L5 9 M1 5 H17" stroke="currentColor" stroke-width="1.2" />
+    </svg>
+  </button>
+  <button type="button" class="arrow next" id="nextBtn" aria-label="Next skill">
+    <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true">
+      <path d="M13 1 L17 5 L13 9 M17 5 H1" stroke="currentColor" stroke-width="1.2" />
+    </svg>
+  </button>
+
+  <!-- 7. Footer -->
+  <footer class="footer">
+    <span class="lbl">© SKILLSWAP. ROLL NO: 2601040052.</span>
+    <span class="lbl"><a href="/?section=marketplace&amp;view=regular" id="footerSkillsLink">SKILLS GRID</a> / <a href="/">WALLET</a></span>
+  </footer>
+
+  <!-- 8. Custom Ring Cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cur-ring"></div>
+    <div class="cur-dot"></div>
+    <div class="cur-lbl"><span>OPEN</span><span>開く</span></div>
+  </div>
+
+  <!-- 9. Detail Sheet Dialog -->
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="detail-bar">
+      <div class="logo">
+        <span class="logo-cn">互学·スキル</span>
+        <span class="logo-en">SKILLSWAP</span>
+      </div>
+    </div>
+    <button type="button" class="lbl box detail-close" id="detailClose">CLOSE / 閉じる</button>
+
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="d-mask"><span class="d-line lbl d-sub" id="dSub"></span></div>
+        <div class="d-mask"><h1 class="d-line d-title" id="dTitle"></h1></div>
+        <div class="d-mask"><span class="d-line lbl d-meta" id="dMeta"></span></div>
+        <div class="d-mask"><p class="d-line d-syn" id="dSyn"></p></div>
+        <div class="d-mask"><p class="d-line d-credit" id="dCredit"></p></div>
+        <div class="d-mask">
+          <a href="/" class="d-line lbl d-watch" id="dWatch">BOOK THIS SKILL / 予約する</a>
+        </div>
+      </div>
+
+      <div class="detail-right">
+        <svg class="poster-svg" viewBox="0 0 474 900" aria-hidden="true">
+          <defs>
+            <filter id="ink-filter" x="-25%" y="-25%" width="150%" height="150%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <mask id="ink-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="874" height="1300">
+              <rect x="-200" y="-200" width="874" height="1300" fill="#000000" />
+              <g filter="url(#ink-filter)" id="inkBlobs">
+                <circle cx="150" cy="330" r="0" fill="#ffffff" />
+                <circle cx="340" cy="600" r="0" fill="#ffffff" />
+                <circle cx="250" cy="120" r="0" fill="#ffffff" />
+                <circle cx="90" cy="760" r="0" fill="#ffffff" />
+                <circle cx="400" cy="250" r="0" fill="#ffffff" />
+                <circle cx="260" cy="860" r="0" fill="#ffffff" />
+                <circle cx="230" cy="470" r="0" fill="#ffffff" />
+              </g>
+            </mask>
+          </defs>
+          <g mask="url(#ink-mask)" id="posterGroup"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const isEmbedded = params.get('embedded') === '1' || window.parent !== window;
+      if (isEmbedded) {
+        document.body.classList.add('embedded');
+      }
+
+      // Paper grain inline SVG background
+      const grainSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220">' +
+        '<filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/>' +
+        '<feColorMatrix type="matrix" values="0 0 0 0 .33  0 0 0 0 .04  0 0 0 0 .05  0 0 0 .18 0"/></filter>' +
+        '<rect width="220" height="220" filter="url(#g)"/></svg>';
+      document.getElementById('grain').style.backgroundImage =
+        'url("data:image/svg+xml;utf8,' + encodeURIComponent(grainSvg) + '")';
+
+      // Palette 1: French Puce, Auburn, Hunyadi Yellow, Police Blue, Vanilla
+      const PAL = {
+        puce: '#540B0E',
+        auburn: '#9E2A2B',
+        hunyadi: '#E09F3E',
+        police: '#335C67',
+        vanilla: '#FFF3B0',
+      };
+
+      // 12 SkillSwap topics from the PDF specification
+      const SKILLS = [
+        {
+          id: 'python',
+          offerId: 'off-1',
+          title: 'Python Programming',
+          romaji: 'PROGRAMMING · BEGINNER',
+          kanji: 'パイソン基礎',
+          tab: 'Tech',
+          category: 'Programming',
+          level: 'Beginner',
+          credits: 3,
+          minutes: 60,
+          mentor: 'Aarav',
+          palette: [PAL.vanilla, PAL.police, PAL.auburn, PAL.puce],
+          motif: 'python',
+          synopsis: 'Master Python fundamentals, data structures, list comprehensions, and algorithmic problem-solving through live peer pair-coding.',
+        },
+        {
+          id: 'java',
+          offerId: 'off-2',
+          title: 'Java Fundamentals',
+          romaji: 'PROGRAMMING · INTERMEDIATE',
+          kanji: 'ジャワ構造',
+          tab: 'Tech',
+          category: 'Programming',
+          level: 'Intermediate',
+          credits: 3,
+          minutes: 60,
+          mentor: 'Kabir',
+          palette: [PAL.puce, PAL.hunyadi, PAL.auburn, PAL.vanilla],
+          motif: 'java',
+          synopsis: 'Build rock-solid object-oriented foundations in Java: interfaces, generics, collections, and clean backend service architecture.',
+        },
+        {
+          id: 'uiux',
+          offerId: 'off-3',
+          title: 'UI/UX Design',
+          romaji: 'DESIGN · INTERMEDIATE',
+          kanji: '界面設計',
+          tab: 'Design',
+          category: 'Design',
+          level: 'Intermediate',
+          credits: 4,
+          minutes: 60,
+          mentor: 'Ananya',
+          palette: [PAL.vanilla, PAL.auburn, PAL.police, PAL.puce],
+          motif: 'uiux',
+          synopsis: 'Design crisp SaaS interfaces with systematic spacing, component tokens, typographic hierarchy, and interactive Figma flows.',
+        },
+        {
+          id: 'video',
+          offerId: 'off-4',
+          title: 'Video Editing',
+          romaji: 'DESIGN · BEGINNER',
+          kanji: '映像編集',
+          tab: 'Design',
+          category: 'Design',
+          level: 'Beginner',
+          credits: 2,
+          minutes: 30,
+          mentor: 'Rohan',
+          palette: [PAL.police, PAL.hunyadi, PAL.puce, PAL.vanilla],
+          motif: 'video',
+          synopsis: 'Learn narrative pacing, J-cuts, clean sound design, and color grading for crisp project demos and creator reels.',
+        },
+        {
+          id: 'speaking',
+          offerId: 'off-5',
+          title: 'Public Speaking',
+          romaji: 'COMMUNICATION · BEGINNER',
+          kanji: '表現話術',
+          tab: 'Craft',
+          category: 'Communication',
+          level: 'Beginner',
+          credits: 2,
+          minutes: 30,
+          mentor: 'Meera',
+          palette: [PAL.hunyadi, PAL.puce, PAL.police, PAL.puce],
+          motif: 'speaking',
+          synopsis: 'Structure persuasive hackathon pitches, control vocal pacing under pressure, and command stage presence with clarity.',
+        },
+        {
+          id: 'marketing',
+          offerId: 'off-6',
+          title: 'Digital Marketing',
+          romaji: 'MARKETING · INTERMEDIATE',
+          kanji: '市場戦略',
+          tab: 'Growth',
+          category: 'Marketing',
+          level: 'Intermediate',
+          credits: 3,
+          minutes: 60,
+          mentor: 'Rohan',
+          palette: [PAL.auburn, PAL.vanilla, PAL.police, PAL.vanilla],
+          motif: 'marketing',
+          synopsis: 'Plan measurable acquisition funnels, SEO content briefs, and conversion experiments tailored for student startups.',
+        },
+        {
+          id: 'graphic',
+          offerId: 'off-7',
+          title: 'Graphic Design',
+          romaji: 'DESIGN · BEGINNER',
+          kanji: '視覚構成',
+          tab: 'Design',
+          category: 'Design',
+          level: 'Beginner',
+          credits: 2,
+          minutes: 30,
+          mentor: 'Ananya',
+          palette: [PAL.vanilla, PAL.police, PAL.hunyadi, PAL.puce],
+          motif: 'graphic',
+          synopsis: 'Create balanced posters, pitch deck slides, and cohesive brand palettes using grid geometry and typographic contrast.',
+        },
+        {
+          id: 'startup',
+          offerId: 'off-8',
+          title: 'Startup Fundamentals',
+          romaji: 'BUSINESS · ADVANCED',
+          kanji: '起業基礎',
+          tab: 'Growth',
+          category: 'Business',
+          level: 'Advanced',
+          credits: 5,
+          minutes: 60,
+          mentor: 'Kabir',
+          palette: [PAL.puce, PAL.police, PAL.hunyadi, PAL.vanilla],
+          motif: 'startup',
+          synopsis: 'Validate problem statements, price SaaS tiers, model unit economics, and build an investor-ready MVP roadmap.',
+        },
+        {
+          id: 'excel',
+          offerId: 'off-9',
+          title: 'Excel & Data Analysis',
+          romaji: 'PRODUCTIVITY · INTERMEDIATE',
+          kanji: '数値分析',
+          tab: 'Growth',
+          category: 'Productivity',
+          level: 'Intermediate',
+          credits: 3,
+          minutes: 60,
+          mentor: 'Aarav',
+          palette: [PAL.vanilla, PAL.police, PAL.auburn, PAL.puce],
+          motif: 'excel',
+          synopsis: 'Turn messy spreadsheets into sharp decisions using XLOOKUP, pivot tables, dynamic charts, and KPI dashboards.',
+        },
+        {
+          id: 'photo',
+          offerId: 'off-10',
+          title: 'Photography',
+          romaji: 'DESIGN · BEGINNER',
+          kanji: '光影写真',
+          tab: 'Craft',
+          category: 'Design',
+          level: 'Beginner',
+          credits: 2,
+          minutes: 30,
+          mentor: 'Meera',
+          palette: [PAL.police, PAL.vanilla, PAL.auburn, PAL.vanilla],
+          motif: 'photo',
+          synopsis: 'Master natural lighting, composition rules, manual exposure triangles, and clean editorial portrait color grading.',
+        },
+        {
+          id: 'content',
+          offerId: 'off-11',
+          title: 'Content Creation',
+          romaji: 'MARKETING · BEGINNER',
+          kanji: '発信制作',
+          tab: 'Craft',
+          category: 'Marketing',
+          level: 'Beginner',
+          credits: 1,
+          minutes: 30,
+          mentor: 'Rohan',
+          palette: [PAL.hunyadi, PAL.auburn, PAL.puce, PAL.puce],
+          motif: 'content',
+          synopsis: 'Craft memorable hooks, storyboards, and repeatable weekly publishing systems for technical blogs and short video.',
+        },
+        {
+          id: 'webdev',
+          offerId: 'off-12',
+          title: 'Web Development',
+          romaji: 'PROGRAMMING · ADVANCED',
+          kanji: '開発実装',
+          tab: 'Tech',
+          category: 'Programming',
+          level: 'Advanced',
+          credits: 5,
+          minutes: 60,
+          mentor: 'Aarav',
+          palette: [PAL.auburn, PAL.hunyadi, PAL.police, PAL.vanilla],
+          motif: 'webdev',
+          synopsis: 'Architect modern TypeScript web applications with predictable state engines, crisp accessibility, and fast production builds.',
+        },
+      ];
+
+      function motifArtwork(motif, bg, c1, c2, textInk) {
+        const line = textInk;
+        switch (motif) {
+          case 'python':
+            return `
+              <rect x="64" y="340" width="346" height="360" fill="none" stroke="${line}" stroke-width="2"/>
+              <circle cx="185" cy="465" r="78" fill="${c1}"/>
+              <circle cx="289" cy="575" r="78" fill="${c2}"/>
+              <circle cx="185" cy="465" r="22" fill="${bg}"/>
+              <circle cx="289" cy="575" r="22" fill="${bg}"/>
+              <path d="M90 366 H384 M90 674 H384" stroke="${line}" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+          case 'java':
+            return `
+              <rect x="74" y="360" width="326" height="320" fill="${c2}"/>
+              <path d="M135 520 H315 L295 635 H155 Z" fill="${bg}"/>
+              <path d="M315 540 C350 540 350 595 308 595" fill="none" stroke="${bg}" stroke-width="14"/>
+              <path d="M175 495 Q195 450 175 415 M225 495 Q245 450 225 415 M275 495 Q295 450 275 415" fill="none" stroke="${c1}" stroke-width="10" stroke-linecap="round"/>`;
+          case 'uiux':
+            return `
+              <rect x="64" y="340" width="346" height="360" fill="none" stroke="${line}" stroke-width="2"/>
+              <rect x="92" y="372" width="160" height="190" fill="${c1}"/>
+              <rect x="220" y="470" width="164" height="200" fill="${c2}" fill-opacity="0.94"/>
+              <circle cx="172" cy="467" r="34" fill="${bg}"/>
+              <line x1="92" y1="620" x2="200" y2="620" stroke="${line}" stroke-width="6"/>`;
+          case 'video':
+            return `
+              <rect x="64" y="355" width="346" height="330" fill="${c2}"/>
+              <rect x="92" y="385" width="290" height="180" fill="${c1}"/>
+              <polygon points="212,435 212,515 280,475" fill="${c2}"/>
+              <rect x="92" y="592" width="60" height="58" fill="${PAL.vanilla}"/>
+              <rect x="168" y="592" width="60" height="58" fill="${PAL.vanilla}"/>
+              <rect x="244" y="592" width="60" height="58" fill="${PAL.vanilla}"/>
+              <rect x="320" y="592" width="62" height="58" fill="${PAL.auburn}"/>`;
+          case 'speaking':
+            return `
+              <circle cx="237" cy="520" r="160" fill="none" stroke="${line}" stroke-width="2"/>
+              <circle cx="237" cy="520" r="115" fill="${c1}"/>
+              <circle cx="237" cy="520" r="68" fill="${c2}"/>
+              <circle cx="237" cy="520" r="24" fill="${PAL.vanilla}"/>
+              <path d="M120 390 L354 650 M354 390 L120 650" stroke="${line}" stroke-width="1.5" stroke-opacity="0.45"/>`;
+          case 'marketing':
+            return `
+              <polygon points="82,670 82,360 392,360" fill="${PAL.puce}"/>
+              <rect x="115" y="550" width="48" height="120" fill="${c1}"/>
+              <rect x="188" y="485" width="48" height="185" fill="${c1}"/>
+              <rect x="261" y="425" width="48" height="245" fill="${PAL.hunyadi}"/>
+              <rect x="334" y="375" width="48" height="295" fill="${c2}"/>`;
+          case 'graphic':
+            return `
+              <rect x="74" y="355" width="160" height="330" fill="${c1}"/>
+              <rect x="240" y="355" width="160" height="160" fill="${c2}"/>
+              <circle cx="320" cy="605" r="80" fill="${PAL.auburn}"/>
+              <polygon points="74,520 234,355 234,520" fill="${PAL.puce}" fill-opacity="0.88"/>`;
+          case 'startup':
+            return `
+              <rect x="64" y="350" width="346" height="340" fill="${c1}"/>
+              <path d="M90 650 L185 545 L255 585 L370 395" fill="none" stroke="${c2}" stroke-width="12" stroke-linecap="square"/>
+              <polygon points="370,395 330,405 362,438" fill="${PAL.vanilla}"/>
+              <circle cx="185" cy="545" r="14" fill="${PAL.vanilla}"/>`;
+          case 'excel':
+            return `
+              <rect x="74" y="360" width="326" height="320" fill="none" stroke="${line}" stroke-width="3"/>
+              <rect x="74" y="360" width="326" height="68" fill="${c1}"/>
+              <path d="M74 492 H400 M74 556 H400 M74 620 H400 M182 360 V680 M292 360 V680" stroke="${line}" stroke-width="2"/>
+              <rect x="182" y="492" width="110" height="64" fill="${PAL.hunyadi}" fill-opacity="0.72"/>`;
+          case 'photo':
+            return `
+              <rect x="64" y="365" width="346" height="310" fill="${PAL.puce}"/>
+              <circle cx="237" cy="520" r="106" fill="${c1}"/>
+              <circle cx="237" cy="520" r="72" fill="${c2}"/>
+              <circle cx="237" cy="520" r="32" fill="${PAL.hunyadi}"/>
+              <rect x="330" y="392" width="44" height="22" fill="${PAL.hunyadi}"/>`;
+          case 'content':
+            return `
+              <rect x="74" y="355" width="326" height="330" fill="${c1}"/>
+              <rect x="115" y="410" width="244" height="28" fill="${PAL.vanilla}"/>
+              <rect x="115" y="464" width="190" height="28" fill="${PAL.vanilla}"/>
+              <rect x="115" y="518" width="220" height="28" fill="${c2}"/>
+              <circle cx="315" cy="610" r="46" fill="${PAL.police}"/>`;
+          default:
+            return `
+              <rect x="64" y="355" width="346" height="330" fill="none" stroke="${line}" stroke-width="3"/>
+              <rect x="64" y="355" width="346" height="54" fill="${c2}"/>
+              <circle cx="94" cy="382" r="8" fill="${c1}"/>
+              <circle cx="122" cy="382" r="8" fill="${PAL.vanilla}"/>
+              <path d="M165 495 L115 545 L165 595 M309 495 L359 545 L309 595 M256 475 L218 615" fill="none" stroke="${c1}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+      }
+
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildCoverInnerSvg(skill) {
+        const [bg, c1, c2, textInk] = skill.palette;
+        const accentText = bg === PAL.puce || bg === PAL.auburn || bg === PAL.police ? PAL.hunyadi : PAL.police;
+        const words = skill.title.toUpperCase().split(' ');
+        let line1 = words.slice(0, Math.ceil(words.length / 2)).join(' ');
+        let line2 = words.slice(Math.ceil(words.length / 2)).join(' ');
+        if (words.length === 1) {
+          line1 = words[0];
+          line2 = '';
+        }
+
+        return `
+          <rect width="474" height="900" fill="${bg}" />
+          <rect x="16" y="16" width="442" height="868" fill="none" stroke="${textInk}" stroke-opacity="0.3" stroke-width="2" />
+          <text x="237" y="64" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="14" font-weight="600" letter-spacing="4" fill="${textInk}" opacity="0.78">A SKILLSWAP PEER SESSION</text>
+          <line x1="48" y1="84" x2="426" y2="84" stroke="${textInk}" stroke-width="1.5" stroke-opacity="0.32" />
+          <text x="237" y="172" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="52" font-weight="400" letter-spacing="-1" fill="${textInk}">${escapeXml(line1)}</text>
+          ${line2 ? `<text x="237" y="232" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="52" font-weight="400" letter-spacing="-1" fill="${textInk}">${escapeXml(line2)}</text>` : ''}
+          <text x="237" y="286" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="${accentText}">${escapeXml(skill.kanji)} · ${escapeXml(skill.level.toUpperCase())}</text>
+          ${motifArtwork(skill.motif, bg, c1, c2, textInk)}
+          <line x1="48" y1="752" x2="426" y2="752" stroke="${textInk}" stroke-width="1.5" stroke-opacity="0.32" />
+          <text x="48" y="800" font-family="Inter Tight, sans-serif" font-size="15" font-weight="600" letter-spacing="2" fill="${textInk}">MENTOR ${escapeXml(skill.mentor.toUpperCase())}</text>
+          <text x="48" y="832" font-family="Inter Tight, sans-serif" font-size="13" font-weight="500" letter-spacing="2" fill="${textInk}" opacity="0.74">${skill.minutes} MINUTES · PEER EXCHANGE</text>
+          <rect x="336" y="778" width="90" height="62" fill="none" stroke="${textInk}" stroke-width="2.5" />
+          <text x="381" y="817" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="22" font-weight="600" letter-spacing="2" fill="${textInk}">${skill.credits}CR</text>
+        `;
+      }
+
+      function buildCoverDataUrl(skill) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="474" height="900" viewBox="0 0 474 900">${buildCoverInnerSvg(skill)}</svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      function buildSpineDataUrl(skill) {
+        const [bg, c1, , textInk] = skill.palette;
+        const shortTitle = skill.title.toUpperCase();
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="142" height="840" viewBox="0 0 142 840">
+            <rect width="142" height="840" fill="${bg}" />
+            <rect x="5" y="5" width="132" height="830" fill="none" stroke="${textInk}" stroke-opacity="0.35" stroke-width="1.5" />
+            <rect x="28" y="28" width="86" height="64" fill="${c1}" />
+            <circle cx="71" cy="60" r="14" fill="${bg}" />
+            <line x1="22" y1="112" x2="120" y2="112" stroke="${textInk}" stroke-width="1.2" stroke-opacity="0.38" />
+            <g transform="translate(71 420) rotate(90)">
+              <text x="0" y="8" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="26" letter-spacing="1.5" fill="${textInk}">${escapeXml(shortTitle)}</text>
+            </g>
+            <line x1="22" y1="704" x2="120" y2="704" stroke="${textInk}" stroke-width="1.2" stroke-opacity="0.38" />
+            <text x="71" y="736" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11" font-weight="600" letter-spacing="2" fill="${textInk}">${escapeXml(skill.mentor.toUpperCase())}</text>
+            <rect x="28" y="758" width="86" height="44" fill="none" stroke="${textInk}" stroke-width="2" />
+            <text x="71" y="786" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="15" font-weight="600" letter-spacing="2" fill="${textInk}">${skill.credits}CR · ${skill.minutes}M</text>
+          </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      const MEDIA = SKILLS.map((sk) => ({
+        spineUrl: buildSpineDataUrl(sk),
+        coverUrl: buildCoverDataUrl(sk),
+        innerSvg: buildCoverInnerSvg(sk),
+      }));
+
+      const shelfEl = document.getElementById('shelf');
+      const stageEl = document.getElementById('stage');
+      const tabsEl = document.getElementById('tabs');
+      const tabIndEl = document.getElementById('tabInd');
+      const tabBtns = Array.from(tabsEl.querySelectorAll('.tab-btn'));
+      const playRingEl = document.getElementById('playRing');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const openSkillsBtn = document.getElementById('openSkillsBtn');
+      const capTitleMask = document.getElementById('capTitleMask');
+      const capSubMask = document.getElementById('capSubMask');
+      const capYearMask = document.getElementById('capYearMask');
+      const cursorEl = document.getElementById('cursor');
+      const detailEl = document.getElementById('detail');
+      const detailClose = document.getElementById('detailClose');
+      const dSub = document.getElementById('dSub');
+      const dTitle = document.getElementById('dTitle');
+      const dMeta = document.getElementById('dMeta');
+      const dSyn = document.getElementById('dSyn');
+      const dCredit = document.getElementById('dCredit');
+      const dWatch = document.getElementById('dWatch');
+      const posterGroup = document.getElementById('posterGroup');
+      const inkBlobs = Array.from(document.getElementById('inkBlobs').querySelectorAll('circle'));
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const COUNT = SKILLS.length;
+      const COPIES = 3;
+      const TOTAL = COUNT * COPIES;
+
+      openSkillsBtn.addEventListener('click', () => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'skillswap:open-skills' }, '*');
+        } else {
+          window.location.href = '/?section=marketplace&view=regular';
+        }
+      });
+
+      dWatch.addEventListener('click', (e) => {
+        const idx = ((Math.round(s) % COUNT) + COUNT) % COUNT;
+        const skill = SKILLS[idx];
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'skillswap:book-offer', offerId: skill.offerId }, '*');
+        }
+      });
+
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;height:var(--H);width:1px;pointer-events:none;';
+      document.body.appendChild(probe);
+
+      let W = window.innerWidth;
+      let VH = window.innerHeight;
+      let H = 320;
+      let ws = 54;
+      let d = 168;
+      let gap = 10;
+
+      function measure() {
+        W = window.innerWidth;
+        VH = window.innerHeight;
+        H = probe.getBoundingClientRect().height || Math.min(VH * 0.44, W * 0.30);
+        ws = (H * 142) / 840;
+        d = (H * 474) / 900;
+        gap = H * 0.03;
+        stageEl.style.setProperty('--ws', ws + 'px');
+        stageEl.style.setProperty('--d', d + 'px');
+        updateTabIndicator();
+      }
+
+      const tapes = [];
+      for (let v = 0; v < TOTAL; v++) {
+        const i = v % COUNT;
+        const el = document.createElement('div');
+        el.className = 'tape';
+
+        const sp = document.createElement('div');
+        sp.className = 'face sp';
+        sp.style.backgroundImage = `url("${MEDIA[i].spineUrl}")`;
+
+        const cv = document.createElement('div');
+        cv.className = 'face cv';
+        cv.style.backgroundImage = `url("${MEDIA[i].coverUrl}")`;
+
+        el.appendChild(sp);
+        el.appendChild(cv);
+        stageEl.appendChild(el);
+
+        const rec = { v, i, el, sp, cv, lift: 0, r: 0 };
+        el.addEventListener('pointerenter', () => {
+          hover = v;
+        });
+        el.addEventListener('pointerleave', () => {
+          if (hover === v) hover = -1;
+        });
+        el.addEventListener('click', () => {
+          if (dragMoved || isOpen) return;
+          if (Math.abs(rec.r) < 0.5) {
+            openDetail();
+          } else {
+            T = Math.round(T + rec.r);
+          }
+        });
+
+        tapes.push(rec);
+      }
+
+      let s = 17;
+      let T = 17;
+      let hover = -1;
+      let active = -1;
+      let mx = W / 2;
+      let my = VH / 2;
+      let cx = W / 2;
+      let cy = VH / 2;
+      let tiltX = 0;
+      let tiltY = 0;
+      let onCover = false;
+      let isOpen = false;
+      let dragActive = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartT = 0;
+      let wheelTimer = null;
+
+      function smoothstep(x) {
+        return x * x * (3 - 2 * x);
+      }
+
+      function B(r) {
+        if (Math.abs(r) < 1) {
+          return (r + Math.sin(Math.PI * r) / Math.PI) / 2;
+        }
+        return r > 0 ? 0.5 : -0.5;
+      }
+
+      function updateTabIndicator() {
+        const activeBtn = tabsEl.querySelector('.tab-btn.active');
+        if (!activeBtn) {
+          tabIndEl.style.width = '0px';
+          return;
+        }
+        tabIndEl.style.width = activeBtn.offsetWidth + 'px';
+        tabIndEl.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      }
+
+      function swapMaskText(maskEl, text, dir) {
+        const span = document.createElement('span');
+        span.className = 'mask-inner';
+        span.textContent = text;
+        const existing = Array.from(maskEl.children);
+
+        if (reducedMotion || existing.length === 0) {
+          maskEl.innerHTML = '';
+          maskEl.appendChild(span);
+          return;
+        }
+
+        maskEl.appendChild(span);
+        existing.forEach((old) => {
+          if (old.dataset.leaving) return;
+          old.dataset.leaving = '1';
+          old.style.position = 'absolute';
+          old.style.left = '0';
+          old.style.right = '0';
+          old.style.top = '0';
+          const currentTransform = getComputedStyle(old).transform;
+          const fromT = currentTransform && currentTransform !== 'none' ? currentTransform : 'translateY(0%)';
+          const anim = old.animate(
+            [
+              { transform: fromT },
+              { transform: `translateY(${-dir * 105}%)` },
+            ],
+            { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+          );
+          anim.onfinish = () => old.remove();
+        });
+
+        span.animate(
+          [
+            { transform: `translateY(${dir * 105}%)` },
+            { transform: 'translateY(0%)' },
+          ],
+          { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+        );
+      }
+
+      function setActive(nextIdx, dir) {
+        if (nextIdx === active) return;
+        active = nextIdx;
+        const skill = SKILLS[active];
+        const moveDir = dir === 0 ? 1 : dir;
+
+        swapMaskText(capTitleMask, skill.title, moveDir);
+        swapMaskText(capSubMask, `${skill.romaji} / ${skill.kanji}`, moveDir);
+        swapMaskText(
+          capYearMask,
+          `${skill.credits} CREDIT${skill.credits === 1 ? '' : 'S'} · ${skill.minutes} MIN · ${skill.mentor.toUpperCase()}`,
+          moveDir
+        );
+
+        tabBtns.forEach((btn) => {
+          const isMatch = btn.dataset.cat === skill.tab;
+          btn.classList.toggle('active', isMatch);
+        });
+        updateTabIndicator();
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.cat;
+          const targetIdx = cat === 'All' ? 0 : SKILLS.findIndex((sk) => sk.tab === cat);
+          if (targetIdx < 0) return;
+          const currentMod = ((Math.round(T) % COUNT) + COUNT) % COUNT;
+          let diff = targetIdx - currentMod;
+          if (diff > COUNT / 2) diff -= COUNT;
+          if (diff < -COUNT / 2) diff += COUNT;
+          T = Math.round(T) + diff;
+        });
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (!isOpen) T = Math.round(T) - 1;
+      });
+      nextBtn.addEventListener('click', () => {
+        if (!isOpen) T = Math.round(T) + 1;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          closeDetail();
+          return;
+        }
+        if (isOpen) return;
+        if (e.key === 'ArrowLeft') {
+          T = Math.round(T) - 1;
+        } else if (e.key === 'ArrowRight') {
+          T = Math.round(T) + 1;
+        } else if (e.key === 'Enter' && document.activeElement === document.body) {
+          openDetail();
+        }
+      });
+
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          if (isOpen) return;
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          T += (delta / (ws + gap)) * 0.5;
+          clearTimeout(wheelTimer);
+          wheelTimer = setTimeout(() => {
+            T = Math.round(T);
+          }, 160);
+        },
+        { passive: true }
+      );
+
+      shelfEl.addEventListener('pointerdown', (e) => {
+        if (isOpen) return;
+        dragActive = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartT = T;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        if (!dragActive) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) {
+          dragMoved = true;
+        }
+        if (dragMoved) {
+          T = dragStartT - dx / (ws + gap);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!dragActive) return;
+        dragActive = false;
+        if (dragMoved) {
+          T = Math.round(T);
+          setTimeout(() => {
+            dragMoved = false;
+          }, 40);
+        }
+      });
+
+      const BLOB_DELAYS = [0, 120, 220, 300, 360, 420, 180];
+      let inkRafId = 0;
+
+      function getActiveCoverRect() {
+        const activeMod = ((Math.round(s) % COUNT) + COUNT) % COUNT;
+        let best = null;
+        let bestAbs = Infinity;
+        for (const t of tapes) {
+          if (t.i === activeMod && Math.abs(t.r) < bestAbs) {
+            bestAbs = Math.abs(t.r);
+            best = t;
+          }
+        }
+        return best ? best.cv.getBoundingClientRect() : {
+          left: W / 2 - d / 2,
+          top: VH / 2 - H / 2,
+          width: d,
+          height: H,
+          right: W / 2 + d / 2,
+          bottom: VH / 2 + H / 2,
+        };
+      }
+
+      function openDetail() {
+        if (isOpen) return;
+        T = Math.round(T);
+        s = T;
+        const idx = ((Math.round(s) % COUNT) + COUNT) % COUNT;
+        setActive(idx, 1);
+
+        const skill = SKILLS[idx];
+        dSub.textContent = `${skill.romaji} / ${skill.kanji}`;
+        dTitle.textContent = skill.title;
+        dMeta.textContent = `${skill.credits} CREDIT${skill.credits === 1 ? '' : 'S'} / ${skill.category.toUpperCase()} / ${skill.minutes} MIN`;
+        dSyn.textContent = skill.synopsis;
+        dCredit.textContent = `Peer session led by ${skill.mentor}. 監督講師`;
+        dWatch.href = `/?offer=${encodeURIComponent(skill.offerId)}`;
+        posterGroup.innerHTML = MEDIA[idx].innerSvg;
+
+        inkBlobs.forEach((c) => c.setAttribute('r', '0'));
+
+        const rect = getActiveCoverRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+        const topInset = Math.max(0, rect.top);
+        const rightInset = Math.max(0, W - rect.right);
+        const bottomInset = Math.max(0, VH - rect.bottom);
+        const leftInset = Math.max(0, rect.left);
+
+        isOpen = true;
+        detailEl.scrollTop = 0;
+        detailEl.style.visibility = 'visible';
+        detailEl.style.transformOrigin = `${originX}px ${originY}px`;
+
+        const sheetDur = reducedMotion ? 1 : 1050;
+        const lineDur = reducedMotion ? 1 : 900;
+
+        detailEl.getAnimations().forEach((a) => a.cancel());
+        detailEl.animate(
+          [
+            {
+              clipPath: `inset(${topInset}px ${rightInset}px ${bottomInset}px ${leftInset}px round 3px)`,
+              transform: 'rotate(-4.5deg)',
+            },
+            {
+              clipPath: 'inset(0px 0px 0px 0px round 0px)',
+              transform: 'rotate(0deg)',
+            },
+          ],
+          { duration: sheetDur, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' }
+        );
+
+        const lines = Array.from(detailEl.querySelectorAll('.d-line'));
+        lines.forEach((line, index) => {
+          line.getAnimations().forEach((a) => a.cancel());
+          line.animate(
+            [
+              { transform: 'translateY(110%)' },
+              { transform: 'translateY(0%)' },
+            ],
+            {
+              duration: lineDur,
+              delay: reducedMotion ? 0 : 620 + index * 75,
+              easing: 'cubic-bezier(.2,.8,.2,1)',
+              fill: 'both',
+            }
+          );
+        });
+
+        cancelAnimationFrame(inkRafId);
+        const startTs = performance.now() - (reducedMotion ? 5000 : 0);
+
+        function tickInk(now) {
+          const elapsed = now - startTs;
+          const afterOpen = elapsed - 520;
+          if (afterOpen > 0) {
+            inkBlobs.forEach((circle, bi) => {
+              const local = Math.max(0, afterOpen - BLOB_DELAYS[bi]);
+              const p = Math.min(1, local / 1250);
+              const eased = 1 - Math.pow(1 - p, 3);
+              circle.setAttribute('r', (eased * 720).toFixed(1));
+            });
+          }
+          if (elapsed < 2400 && isOpen) {
+            inkRafId = requestAnimationFrame(tickInk);
+          }
+        }
+        inkRafId = requestAnimationFrame(tickInk);
+      }
+
+      function closeDetail() {
+        if (!isOpen) return;
+        isOpen = false;
+        cancelAnimationFrame(inkRafId);
+
+        const rect = getActiveCoverRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top + rect.height / 2;
+        const topInset = Math.max(0, rect.top);
+        const rightInset = Math.max(0, W - rect.right);
+        const bottomInset = Math.max(0, VH - rect.bottom);
+        const leftInset = Math.max(0, rect.left);
+
+        detailEl.style.transformOrigin = `${originX}px ${originY}px`;
+        const dur = reducedMotion ? 1 : 850;
+
+        detailEl.getAnimations().forEach((a) => a.cancel());
+        const anim = detailEl.animate(
+          [
+            {
+              clipPath: 'inset(0px 0px 0px 0px round 0px)',
+              transform: 'rotate(0deg)',
+            },
+            {
+              clipPath: `inset(${topInset}px ${rightInset}px ${bottomInset}px ${leftInset}px round 3px)`,
+              transform: 'rotate(-4.5deg)',
+            },
+          ],
+          { duration: dur, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' }
+        );
+
+        anim.onfinish = () => {
+          detailEl.style.visibility = 'hidden';
+          detailEl.getAnimations().forEach((a) => a.cancel());
+          detailEl.querySelectorAll('.d-line').forEach((l) => l.getAnimations().forEach((a) => a.cancel()));
+        };
+      }
+
+      playRingEl.addEventListener('click', openDetail);
+      detailClose.addEventListener('click', closeDetail);
+
+      let lastTs = performance.now();
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+
+        if (reducedMotion) {
+          s = T;
+        } else {
+          const k = dragActive ? 18 : 5.2;
+          const alpha = 1 - Math.exp(-k * dt);
+          s += (T - s) * alpha;
+          if (Math.abs(T - s) < 1e-4) s = T;
+        }
+
+        if (s > COUNT * 4 || s < -COUNT * 4) {
+          const loops = Math.trunc(s / COUNT);
+          s -= loops * COUNT;
+          T -= loops * COUNT;
+        }
+
+        const curIdx = ((Math.round(s) % COUNT) + COUNT) % COUNT;
+        if (curIdx !== active) {
+          const dir = Math.sign(T - s) || 1;
+          setActive(curIdx, dir);
+        }
+
+        const shelfCy = VH / 2;
+
+        const nearCover =
+          !isOpen &&
+          Math.abs(T - s) < 0.3 &&
+          Math.abs(mx - W / 2) <= 0.55 * d &&
+          Math.abs(my - shelfCy) <= 0.55 * H;
+        onCover = nearCover;
+
+        const targetTiltY = nearCover
+          ? ((mx - W / 2) / (0.55 * d)) * 9
+          : ((mx - W / 2) / Math.max(1, W)) * 5;
+        const targetTiltX = nearCover ? -((my - shelfCy) / (H / 2)) * 6 : 0;
+        const tiltAlpha = reducedMotion ? 1 : 1 - Math.exp(-7 * dt);
+        tiltY += (targetTiltY - tiltY) * tiltAlpha;
+        tiltX += (targetTiltX - tiltX) * tiltAlpha;
+
+        const liftAlpha = reducedMotion ? 1 : 1 - Math.exp(-12 * dt);
+        const cullLimit = W / 2 + 1.5 * d;
+
+        for (let idx = 0; idx < TOTAL; idx++) {
+          const t = tapes[idx];
+          const r = (((t.v - s) % TOTAL) + TOTAL + TOTAL / 2) % TOTAL - TOTAL / 2;
+          t.r = r;
+
+          const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
+          if (Math.abs(x) > cullLimit) {
+            t.el.style.visibility = 'hidden';
+            continue;
+          }
+          t.el.style.visibility = 'visible';
+
+          const liftTarget = !isOpen && hover === t.v && Math.abs(r) > 0.5 ? 1 : 0;
+          t.lift += (liftTarget - t.lift) * liftAlpha;
+
+          const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
+          const ry = -90 * o + tiltY * o;
+          const rx = tiltX * o;
+          const rz = -4.5 * o;
+          const tz = o * 0.2 * H;
+          const ty = -o * 0.025 * H - t.lift * 0.045 * H;
+
+          t.el.style.transform =
+            `translate3d(${x.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) ` +
+            `rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          t.el.style.zIndex = String(Math.round(100 - Math.abs(r) * 4));
+          t.sp.style.setProperty('--shade', (o * 0.55).toFixed(3));
+          t.cv.style.setProperty('--shade', ((1 - o) * 0.5).toFixed(3));
+        }
+
+        const playScale = isOpen ? 0 : smoothstep(Math.max(0, 1 - Math.abs(T - s) * 3));
+        playRingEl.style.left = `${W / 2 - 0.5 * d - 6}px`;
+        playRingEl.style.top = `${shelfCy + 0.36 * H}px`;
+        playRingEl.style.transform = `scale(${playScale.toFixed(3)})`;
+        playRingEl.style.pointerEvents = playScale > 0.2 ? 'auto' : 'none';
+
+        const curAlpha = reducedMotion ? 1 : 1 - Math.exp(-16 * dt);
+        cx += (mx - cx) * curAlpha;
+        cy += (my - cy) * curAlpha;
+        cursorEl.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+
+        const overEl = document.elementFromPoint(mx, my);
+        const overBtn = Boolean(overEl && overEl.closest('button, a') && !overEl.closest('.shelf'));
+        const overSpine = !isOpen && !onCover && hover !== -1 && Boolean(overEl && overEl.closest('.shelf'));
+
+        cursorEl.classList.toggle('open', onCover && !overBtn);
+        cursorEl.classList.toggle('btn', overBtn);
+        cursorEl.classList.toggle('spine', !onCover && !overBtn && overSpine);
+
+        requestAnimationFrame(frame);
+      }
+
+      measure();
+      window.addEventListener('resize', measure);
+      setActive(5, 1);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
